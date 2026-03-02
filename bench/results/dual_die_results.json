@@ -1,0 +1,105 @@
+{
+  "test": "ANE Dual-Die Parallel Scaling",
+  "date": "2025-07-14",
+  "hardware": "Apple M3 Ultra",
+  "ane_config": {
+    "numANEs": 2,
+    "numANECores": 32,
+    "aneArchitectureType": "h15g",
+    "aneSubType": "h15"
+  },
+  "results": {
+    "initial_proof_of_concept": {
+      "model": "256ch conv, sp=64 vs sp=32",
+      "iters": 100,
+      "sequential_ms": 40.9,
+      "sequential_ms_per_pair": 0.41,
+      "parallel_wall_ms": 20.9,
+      "parallel_A_ms": 17.7,
+      "parallel_B_ms": 20.8,
+      "speedup": 1.96,
+      "efficiency_pct": 98
+    },
+    "four_way_test": {
+      "models": "256ch+128ch, 4 models",
+      "iters": 50,
+      "sequential_ms": 52.2,
+      "parallel_wall_ms": 27.7,
+      "speedup": 1.88,
+      "note": "Ceiling at ~2x confirms exactly 2 ANE execution units"
+    },
+    "scaling_by_size": [
+      {
+        "label": "Small",
+        "channels": 64,
+        "spatial": 32,
+        "weight_kb": 8,
+        "iters": 200,
+        "sequential_ms": 92.7,
+        "parallel_wall_ms": 53.0,
+        "speedup": 1.75,
+        "efficiency_pct": 88,
+        "sequential_tflops": 0.001,
+        "parallel_tflops": 0.002
+      },
+      {
+        "label": "Medium",
+        "channels": 256,
+        "spatial": 64,
+        "weight_kb": 128,
+        "iters": 100,
+        "sequential_ms": 55.3,
+        "parallel_wall_ms": 27.2,
+        "speedup": 2.03,
+        "efficiency_pct": 102,
+        "sequential_tflops": 0.030,
+        "parallel_tflops": 0.062
+      },
+      {
+        "label": "Large",
+        "channels": 512,
+        "spatial": 128,
+        "weight_kb": 512,
+        "iters": 50,
+        "sequential_ms": 23.0,
+        "parallel_wall_ms": 16.7,
+        "speedup": 1.37,
+        "efficiency_pct": 69,
+        "sequential_tflops": 0.292,
+        "parallel_tflops": 0.401
+      },
+      {
+        "label": "XL",
+        "channels": 768,
+        "spatial": 128,
+        "weight_kb": 1152,
+        "iters": 30,
+        "sequential_ms": 15.9,
+        "parallel_wall_ms": 14.7,
+        "speedup": 1.08,
+        "efficiency_pct": 54,
+        "sequential_tflops": 0.570,
+        "parallel_tflops": 0.618
+      },
+      {
+        "label": "2XL",
+        "channels": 1024,
+        "spatial": 64,
+        "weight_kb": 2048,
+        "iters": 20,
+        "sequential_ms": 7.1,
+        "parallel_wall_ms": 5.3,
+        "speedup": 1.34,
+        "efficiency_pct": 67,
+        "sequential_tflops": 0.755,
+        "parallel_tflops": 1.010
+      }
+    ]
+  },
+  "api_findings": {
+    "routing_mechanism": "Daemon-managed via aned XPC. Single _ANEDaemonConnection per process.",
+    "modelAttributes": "Read-only output after compile+load. Contains ANEFModelDescription + NetworkStatusList.",
+    "device_selection": "NOT controllable via client API. Options dicts ignored for device routing.",
+    "concurrent_dispatch": "Automatic. Multiple evaluateWithQoS: calls from different threads → routed to different dies."
+  }
+}

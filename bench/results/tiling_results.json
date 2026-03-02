@@ -1,0 +1,25 @@
+{
+  "test": "ANE Kernel Tiling Benchmark",
+  "date": "2026-03-02",
+  "hardware": "Apple M3 Ultra, 2x ANE (32 cores)",
+  "matrix": "768x768 conv, spatial=128",
+  "iters_per_config": 30,
+  "results": {
+    "baseline_768x768": {"ms_per_eval": 0.178, "tflops": 0.850},
+    "4_tile_384x384": {
+      "weight_per_tile_kb": 288,
+      "sequential":  {"ms_per_eval": 0.793, "vs_baseline": 0.22, "tflops": 0.190},
+      "paired_par":  {"ms_per_eval": 0.725, "vs_baseline": 0.24, "tflops": 0.208, "tile_speedup": 1.09},
+      "full_par":    {"ms_per_eval": 0.900, "vs_baseline": 0.20, "tflops": 0.168, "tile_speedup": 0.88},
+      "max_error": 0.007568
+    },
+    "9_tile_256x256": {
+      "weight_per_tile_kb": 128,
+      "sequential":  {"ms_per_eval": 2.151, "vs_baseline": 0.08, "tflops": 0.070},
+      "paired_par":  {"ms_per_eval": 1.314, "vs_baseline": 0.14, "tflops": 0.115, "tile_speedup": 1.64},
+      "full_par":    {"ms_per_eval": 2.169, "vs_baseline": 0.08, "tflops": 0.070, "tile_speedup": 0.99},
+      "max_error": 0.007812
+    }
+  },
+  "verdict": "Tiling is a net LOSS. Overhead of multiple kernel launches + IOSurface copies destroys any dual-die gain. Baseline single kernel is 4-12x faster than any tiled variant."
+}
